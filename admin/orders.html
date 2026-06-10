@@ -313,7 +313,8 @@ id="ordersTable">
 <script src="../js/darkmode.js"></script>
 <script type="module">
 
-import { verifyAdminSession, db, ref, get, child, update } from "../js/firebase.js";
+import { verifyAdminSession } from "../js/admin-auth.js";
+import { db, ref, get, child, update } from "../js/firebase.js";
 
 let orders = [];
 let vouchers = [];

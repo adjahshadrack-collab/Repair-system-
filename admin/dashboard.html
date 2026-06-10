@@ -259,7 +259,8 @@ Logout
 <script src="../js/darkmode.js"></script>
 <script type="module">
 
-import { verifyAdminSession, adminLogout, db, ref, get, child } from "../js/firebase.js";
+import { verifyAdminSession, adminLogout } from "../js/admin-auth.js";
+import { db, ref, get, child } from "../js/firebase.js";
 
 async function logout(){
     await adminLogout();

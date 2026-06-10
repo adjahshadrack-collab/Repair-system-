@@ -24,7 +24,7 @@ const auth = getAuth(app);
 const firestore = getFirestore(app);
 
 // Set session persistence
-setPersistence(auth, browserLocalPersistence).catch(err => console.error("Persistence error:", err));
+setPersistence(auth, browserSessionPersistence).catch(err => console.error("Persistence error:", err));
 
 // Legacy Admin Functions (Deprecated - use admin-auth.js instead)
 async function adminLogin(username, password) {
