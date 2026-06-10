@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Customer Feedback</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+:root {
+    --bg-primary: #eef5ff;
+    --bg-secondary: #ffffff;
+    --header-bg: #1565c0;
+    --text-primary: #333;
+    --border-color: #ddd;
+    --shadow: rgba(0,0,0,.15);
+}
+
+body.dark-mode {
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --header-bg: #0f3460;
+    --text-primary: #e0e0e0;
+    --border-color: #333;
+    --shadow: rgba(0,0,0,.3);
+}
+
+body{
+background:var(--bg-primary);
+color:var(--text-primary);
+transition: background 0.3s, color 0.3s;
+}
+
+header{
+background:var(--header-bg);
+color:white;
+padding:20px;
+text-align:center;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+header button{
+    background:rgba(255,255,255,0.2);
+    border:1px solid white;
+    padding:8px 15px;
+    font-size:14px;
+    cursor:pointer;
+    border-radius:6px;
+    color:white;
+    transition: background 0.3s;
+}
+
+header button:hover{
+    background:rgba(255,255,255,0.3);
+}
+
+.container{
+width:95%;
+max-width:1200px;
+margin:20px auto;
+}
+
+button{
+padding:10px 15px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+color:white;
+margin-bottom:20px;
+}
+
+.back{
+background:#388e3c;
+}
+
+.back:hover{
+background:#2e7d32;
+}
+
+.feedback-item {
+    background: var(--bg-secondary);
+    border-left: 5px solid var(--header-bg);
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px var(--shadow);
+}
+
+.feedback-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 15px;
+}
+
+.feedback-name {
+    font-weight: bold;
+    color: var(--header-bg);
+    font-size: 16px;
+}
+
+.feedback-meta {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 5px;
+}
+
+.feedback-rating {
+    font-size: 20px;
+    margin: 0 10px;
+}
+
+.feedback-category {
+    display: inline-block;
+    background: var(--header-bg);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.feedback-message {
+    color: var(--text-primary);
+    line-height: 1.6;
+    margin: 10px 0;
+}
+
+.no-feedback {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-secondary);
+}
+
+.filter-options {
+    background: var(--bg-secondary);
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.filter-options select {
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+.rating-bar {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.rating-bar .star {
+    font-size: 16px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>Customer Feedback</h1>
+
+<div>
+<button onclick="toggleDarkMode()" id="darkModeToggle" style="margin-right: 10px;">🌙 Dark</button>
+<button onclick="window.location='dashboard.html'">← Dashboard</button>
+</div>
+
+</header>
+
+<div class="container">
+
+<button class="back" onclick="window.location='dashboard.html'">← Back to Dashboard</button>
+
+<div class="filter-options">
+<select id="categoryFilter" onchange="filterFeedback()">
+<option value="">All Categories</option>
+<option value="General">General Feedback</option>
+<option value="Bug">Report a Bug</option>
+<option value="Feature">Feature Request</option>
+<option value="Service">Service Quality</option>
+<option value="Payment">Payment Issue</option>
+<option value="Other">Other</option>
+</select>
+
+<select id="ratingFilter" onchange="filterFeedback()">
+<option value="">All Ratings</option>
+<option value="5">⭐⭐⭐⭐⭐ Excellent (5)</option>
+<option value="4">⭐⭐⭐⭐ Very Good (4)</option>
+<option value="3">⭐⭐⭐ Good (3)</option>
+<option value="2">⭐⭐ Fair (2)</option>
+<option value="1">⭐ Poor (1)</option>
+</select>
+</div>
+
+<div id="feedbackContainer">
+<!-- Feedback items will be loaded here -->
+</div>
+
+</div>
+
+<script src="../js/darkmode.js"></script>
+<script type="module">
+
+import { verifyAdminSession, db, ref, get, child } from "../js/firebase.js";
+
+let allFeedback = [];
+
+async function loadFeedback() {
+    const isAdmin = await verifyAdminSession();
+    if(!isAdmin) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    try {
+        const snapshot = await get(child(ref(db), "feedback"));
+        if(snapshot.exists()) {
+            allFeedback = Object.entries(snapshot.val()).map(([key, val]) => ({
+                id: key,
+                ...val
+            })).sort((a, b) => b.submittedAt - a.submittedAt);
+        } else {
+            allFeedback = [];
+        }
+        displayFeedback(allFeedback);
+    } catch(error) {
+        console.error("Failed to load feedback:", error);
+    }
+}
+
+function getRatingEmojis(rating) {
+    return "⭐".repeat(rating) + "☆".repeat(5 - rating);
+}
+
+function displayFeedback(feedbackList) {
+    const container = document.getElementById("feedbackContainer");
+    
+    if(feedbackList.length === 0) {
+        container.innerHTML = '<div class="no-feedback">📭 No feedback yet</div>';
+        return;
+    }
+
+    container.innerHTML = feedbackList.map(feedback => `
+        <div class="feedback-item">
+            <div class="feedback-header">
+                <div>
+                    <div class="feedback-name">${feedback.name}</div>
+                    <div class="feedback-meta">
+                        ${feedback.email} | ${new Date(feedback.submittedAt).toLocaleDateString()}
+                        ${feedback.phone ? ' | ' + feedback.phone : ''}
+                    </div>
+                </div>
+                <div class="feedback-rating">${getRatingEmojis(feedback.rating)}</div>
+            </div>
+            <span class="feedback-category">${feedback.category}</span>
+            <div class="feedback-message">${feedback.message}</div>
+        </div>
+    `).join('');
+}
+
+window.filterFeedback = function() {
+    const categoryFilter = document.getElementById("categoryFilter").value;
+    const ratingFilter = document.getElementById("ratingFilter").value;
+
+    let filtered = allFeedback;
+
+    if(categoryFilter) {
+        filtered = filtered.filter(f => f.category === categoryFilter);
+    }
+
+    if(ratingFilter) {
+        filtered = filtered.filter(f => f.rating === parseInt(ratingFilter));
+    }
+
+    displayFeedback(filtered);
+};
+
+loadFeedback();
+
+</script>
+
+</body>
+
+</html>

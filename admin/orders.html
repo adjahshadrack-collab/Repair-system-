@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>
+Manage Orders
+</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+:root {
+    --bg-primary: #eef5ff;
+    --bg-secondary: #ffffff;
+    --header-bg: #1565c0;
+    --text-primary: #333;
+    --border-color: #ddd;
+    --shadow: rgba(0,0,0,.15);
+}
+
+body.dark-mode {
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --header-bg: #0f3460;
+    --text-primary: #e0e0e0;
+    --border-color: #333;
+    --shadow: rgba(0,0,0,.3);
+}
+
+body{
+background:var(--bg-primary);
+color:var(--text-primary);
+transition: background 0.3s, color 0.3s;
+}
+
+header{
+background:var(--header-bg);
+color:white;
+padding:20px;
+text-align:center;
+}
+
+.container{
+width:95%;
+max-width:1200px;
+margin:20px auto;
+}
+
+button{
+padding:10px 15px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+color:white;
+transition: background 0.3s;
+}
+
+.back{
+background:#388e3c;
+margin-bottom:20px;
+}
+
+.back:hover{
+background:#2e7d32;
+}
+
+.approve{
+background:var(--header-bg);
+}
+
+.approve:hover:not(:disabled){
+background:#0d47a1;
+}
+
+.edit-btn {
+    background: #ff9800;
+    padding: 8px 12px;
+    font-size: 14px;
+    margin-right: 5px;
+}
+
+.edit-btn:hover {
+    background: #e68900;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    animation: fadeIn 0.3s;
+}
+
+.modal.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-content {
+    background: var(--bg-secondary);
+    padding: 30px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    animation: slideIn 0.3s;
+}
+
+@keyframes slideIn {
+    from { transform: translateY(-50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-content h2 {
+    margin-bottom: 20px;
+    color: var(--header-bg);
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: var(--text-primary);
+}
+
+.form-group input, .form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    box-sizing: border-box;
+}
+
+.form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: var(--header-bg);
+    background: var(--bg-secondary);
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.modal-buttons button {
+    flex: 1;
+}
+
+.cancel-btn {
+    background: #999 !important;
+}
+
+.cancel-btn:hover {
+    background: #777 !important;
+}
+
+.save-btn {
+    background: #388e3c !important;
+}
+
+.save-btn:hover {
+    background: #2e7d32 !important;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:var(--bg-secondary);
+}
+
+th,td{
+border:1px solid var(--border-color);
+padding:10px;
+text-align:center;
+color:var(--text-primary);
+}
+
+th{
+background:var(--header-bg);
+color:white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>
+Customer Orders
+</h1>
+
+</header>
+
+<div class="container">
+
+<button
+class="back"
+onclick="window.location='dashboard.html'">
+
+← Dashboard
+
+</button>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Name</th>
+
+<th>Phone</th>
+
+<th>Voucher</th>
+
+<th>Reference</th>
+
+<th>Status</th>
+
+<th>PIN</th>
+
+<th>Serial</th>
+
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody
+id="ordersTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="modal" onclick="closeEditModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <h2>Edit Order</h2>
+        <form id="editForm" onsubmit="saveOrder(event)">
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" id="editName" readonly>
+            </div>
+            <div class="form-group">
+                <label>Phone</label>
+                <input type="text" id="editPhone" readonly>
+            </div>
+            <div class="form-group">
+                <label>Reference</label>
+                <input type="text" id="editReference" readonly>
+            </div>
+            <div class="form-group">
+                <label>Voucher Type</label>
+                <input type="text" id="editVoucher" readonly>
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="editStatus">
+                    <option value="Pending">Pending</option>
+                    <option value="Delivered">Delivered</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>PIN</label>
+                <input type="text" id="editPin" placeholder="PIN">
+            </div>
+            <div class="form-group">
+                <label>Serial</label>
+                <input type="text" id="editSerial" placeholder="Serial">
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="cancel-btn" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="save-btn">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="../js/darkmode.js"></script>
+<script type="module">
+
+import { verifyAdminSession, db, ref, get, child, update } from "../js/firebase.js";
+
+let orders = [];
+let vouchers = [];
+
+async function loadData() {
+    // Verify admin session
+    const isAdmin = await verifyAdminSession();
+    if(!isAdmin) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    try {
+        // Load orders from Firebase
+        const ordersSnapshot = await get(child(ref(db), "orders"));
+        if(ordersSnapshot.exists()) {
+            orders = Object.entries(ordersSnapshot.val()).map(([key, val]) => ({
+                id: key,
+                name: val.name || "",
+                phone: val.phone || "",
+                reference: val.reference || "",
+                voucher: val.voucher || "",
+                status: val.status || "Pending",
+                pin: val.pin || "",
+                serial: val.serial || ""
+            }));
+        } else {
+            orders = [];
+        }
+
+        // Load vouchers from Firebase
+        const vouchersSnapshot = await get(child(ref(db), "vouchers"));
+        if(vouchersSnapshot.exists()) {
+            vouchers = Object.entries(vouchersSnapshot.val()).map(([key, val]) => ({
+                id: key,
+                type: val.type || "",
+                pin: val.pin || "",
+                serial: val.serial || "",
+                status: val.status || "Available"
+            }));
+        } else {
+            vouchers = [];
+        }
+
+        display();
+    } catch(error) {
+        console.error("Failed to load data:", error);
+        alert("Failed to load data. Please refresh.");
+    }
+}
+
+window.approve = async function(orderId) {
+    console.log("Approving order:", orderId);
+    const order = orders.find(o => o.id === orderId);
+    
+    if(!order) {
+        alert("Order not found.");
+        return;
+    }
+
+    if(order.status === "Delivered") {
+        alert("This order is already delivered.");
+        return;
+    }
+
+    const voucher = vouchers.find(
+        v => v.type === order.voucher && v.status === "Available"
+    );
+
+    if(!voucher) {
+        alert("No available voucher!");
+        return;
+    }
+
+    try {
+        // Update voucher status in Firebase
+        await update(ref(db, `vouchers/${voucher.id}`), {
+            status: "Sold"
+        });
+
+        // Update order status and add PIN/Serial in Firebase
+        await update(ref(db, `orders/${orderId}`), {
+            status: "Delivered",
+            pin: voucher.pin,
+            serial: voucher.serial
+        });
+
+        alert("Order approved successfully!");
+        // Refresh data and display
+        await loadData();
+    } catch(error) {
+        console.error("Failed to approve order:", error);
+        alert("Failed to approve order: " + error.message);
+    }
+};
+
+function display() {
+    let table = document.getElementById("ordersTable");
+    table.innerHTML = "";
+
+    if(orders.length === 0) {
+        table.innerHTML = "<tr><td colspan='8' style='text-align:center; color:gray;'>No orders found</td></tr>";
+        return;
+    }
+
+    orders.forEach((order) => {
+        const isDelivered = order.status === "Delivered";
+        table.innerHTML += `
+            <tr>
+                <td>${order.name}</td>
+                <td>${order.phone}</td>
+                <td>${order.voucher}</td>
+                <td>${order.reference}</td>
+                <td>${order.status}</td>
+                <td>${order.pin || "-"}</td>
+                <td>${order.serial || "-"}</td>
+                <td>
+                    <button 
+                        class="edit-btn" 
+                        onclick="window.openEditModal('${order.id}')">
+                        Edit
+                    </button>
+                    <button 
+                        class="approve" 
+                        onclick="window.approve('${order.id}')"
+                        ${isDelivered ? "disabled style='background:#ccc;cursor:not-allowed;'" : ""}>
+                        ${isDelivered ? "✓ Approved" : "Approve"}
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+window.openEditModal = function(orderId) {
+    const order = orders.find(o => o.id === orderId);
+    if(!order) return;
+
+    document.getElementById("editName").value = order.name;
+    document.getElementById("editPhone").value = order.phone;
+    document.getElementById("editReference").value = order.reference;
+    document.getElementById("editVoucher").value = order.voucher;
+    document.getElementById("editStatus").value = order.status;
+    document.getElementById("editPin").value = order.pin;
+    document.getElementById("editSerial").value = order.serial;
+
+    document.getElementById("editForm").dataset.orderId = orderId;
+    document.getElementById("editModal").classList.add("active");
+};
+
+window.closeEditModal = function(event) {
+    if(event && event.target.id !== "editModal") return;
+    document.getElementById("editModal").classList.remove("active");
+};
+
+window.saveOrder = async function(event) {
+    event.preventDefault();
+    const orderId = document.getElementById("editForm").dataset.orderId;
+    const status = document.getElementById("editStatus").value;
+    const pin = document.getElementById("editPin").value;
+    const serial = document.getElementById("editSerial").value;
+
+    try {
+        await update(ref(db, `orders/${orderId}`), {
+            status,
+            pin: pin || "",
+            serial: serial || ""
+        });
+
+        alert("Order updated successfully!");
+        closeEditModal();
+        await loadData();
+    } catch(error) {
+        console.error("Failed to update order:", error);
+        alert("Failed to update order: " + error.message);
+    }
+};
+
+loadData();
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>
+Voucher Inventory
+</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+:root {
+    --bg-primary: #eef5ff;
+    --bg-secondary: #ffffff;
+    --header-bg: #1565c0;
+    --text-primary: #333;
+    --border-color: #ccc;
+    --shadow: rgba(0,0,0,.15);
+}
+
+body.dark-mode {
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --header-bg: #0f3460;
+    --text-primary: #e0e0e0;
+    --border-color: #333;
+    --shadow: rgba(0,0,0,.3);
+}
+
+body{
+background:var(--bg-primary);
+color:var(--text-primary);
+transition: background 0.3s, color 0.3s;
+}
+
+header{
+background:var(--header-bg);
+color:white;
+padding:20px;
+text-align:center;
+}
+
+.container{
+width:90%;
+max-width:1000px;
+margin:20px auto;
+}
+
+.card{
+background:var(--bg-secondary);
+padding:20px;
+border-radius:12px;
+box-shadow:0 3px 10px var(--shadow);
+margin-bottom:20px;
+transition: background 0.3s;
+}
+
+input,
+select{
+width:100%;
+padding:12px;
+margin:10px 0;
+border:1px solid var(--border-color);
+border-radius:8px;
+background:var(--bg-primary);
+color:var(--text-primary);
+transition: background 0.3s, color 0.3s;
+}
+
+button{
+padding:12px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+color:white;
+transition: background 0.3s;
+}
+
+.add{
+background:var(--header-bg);
+}
+
+.add:hover{
+background:#0d47a1;
+}
+
+.delete{
+background:#d32f2f;
+}
+
+.delete:hover{
+background:#b71c1c;
+}
+
+.back{
+background:#388e3c;
+margin-bottom:20px;
+}
+
+.back:hover{
+background:#2e7d32;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:var(--bg-secondary);
+}
+
+table th,
+table td{
+border:1px solid var(--border-color);
+padding:10px;
+text-align:center;
+color:var(--text-primary);
+}
+
+th{
+background:var(--header-bg);
+color:white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>
+
+Voucher Inventory
+
+</h1>
+
+</header>
+
+<div class="container">
+
+<button
+class="back"
+onclick="window.location='dashboard.html'">
+
+← Dashboard
+
+</button>
+
+<div class="card">
+
+<select id="type">
+
+<option>
+WASSCE
+</option>
+
+<option>
+BECE
+</option>
+
+</select>
+
+<input
+id="pin"
+placeholder="Voucher PIN">
+
+<input
+id="serial"
+placeholder="Serial Number">
+
+<button
+class="add"
+onclick="addVoucher()">
+
+Add Voucher
+
+</button>
+
+</div>
+
+<div class="card">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>
+
+Type
+
+</th>
+
+<th>
+
+PIN
+
+</th>
+
+<th>
+
+Serial
+
+</th>
+
+<th>
+
+Status
+
+</th>
+
+<th>
+
+Action
+
+</th>
+
+</tr>
+
+</thead>
+
+<tbody
+id="tableBody">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script src="../js/darkmode.js"></script>
+<script type="module">
+
+import { verifyAdminSession, db, ref, get, push, set, remove, child } from "../js/firebase.js";
+
+let vouchers = [];
+
+async function loadVouchers() {
+    // Verify admin session
+    const isAdmin = await verifyAdminSession();
+    if(!isAdmin) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    try {
+        const snapshot = await get(child(ref(db), "vouchers"));
+        vouchers = snapshot.exists() ? Object.entries(snapshot.val()).map(([key, val]) => ({id: key, ...val})) : [];
+        display();
+    } catch(error) {
+        console.error("Failed to load vouchers:", error);
+        alert("Failed to load vouchers. Please refresh.");
+    }
+}
+
+async function addVoucher() {
+    let type = document.getElementById("type").value;
+    let pin = document.getElementById("pin").value;
+    let serial = document.getElementById("serial").value;
+
+    if(pin === "" || serial === "") {
+        alert("Fill all fields");
+        return;
+    }
+
+    const exists = vouchers.find(v => v.pin === pin);
+    if(exists) {
+        alert("Voucher already exists");
+        return;
+    }
+
+    try {
+        const newVoucherRef = push(ref(db, "vouchers"));
+        await set(newVoucherRef, {
+            type,
+            pin,
+            serial,
+            status: "Available"
+        });
+
+        // Refresh display
+        await loadVouchers();
+        document.getElementById("pin").value = "";
+        document.getElementById("serial").value = "";
+    } catch(error) {
+        console.error("Failed to add voucher:", error);
+        alert("Failed to add voucher. Please try again.");
+    }
+}
+
+async function deleteVoucher(voucherId) {
+    if(!confirm("Delete voucher?")) {
+        return;
+    }
+
+    try {
+        await remove(ref(db, `vouchers/${voucherId}`));
+        await loadVouchers();
+    } catch(error) {
+        console.error("Failed to delete voucher:", error);
+        alert("Failed to delete voucher. Please try again.");
+    }
+}
+
+function display() {
+    let table = document.getElementById("tableBody");
+    table.innerHTML = "";
+
+    vouchers.forEach((v) => {
+        table.innerHTML += `
+            <tr>
+                <td>${v.type}</td>
+                <td>${v.pin}</td>
+                <td>${v.serial}</td>
+                <td>${v.status}</td>
+                <td>
+                    <button 
+                        class="delete" 
+                        onclick="deleteVoucher('${v.id}')">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+window.addVoucher = addVoucher;
+window.deleteVoucher = deleteVoucher;
+loadVouchers();
+
+</script>
+
+</body>
+</html>

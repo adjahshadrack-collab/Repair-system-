@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+:root{
+    --bg-primary:#eef5ff;
+    --bg-secondary:#ffffff;
+    --text-primary:#333;
+    --border-color:#ccc;
+    --btn-color:#1565c0;
+    --btn-hover:#0d47a1;
+    --error-color:#d32f2f;
+}
+
+body.dark-mode{
+    --bg-primary:#1a1a2e;
+    --bg-secondary:#16213e;
+    --text-primary:#e0e0e0;
+    --border-color:#333;
+    --btn-color:#42a5f5;
+    --btn-hover:#1e88e5;
+    --error-color:#ef5350;
+}
+
+body{
+    background:var(--bg-primary);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.login-box{
+    width:400px;
+    background:var(--bg-secondary);
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 5px 20px rgba(0,0,0,.2);
+}
+
+h1{
+    text-align:center;
+    color:var(--btn-color);
+    margin-bottom:10px;
+}
+
+p{
+    text-align:center;
+    color:var(--text-primary);
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-bottom:15px;
+    border:1px solid var(--border-color);
+    border-radius:8px;
+    background:var(--bg-primary);
+    color:var(--text-primary);
+}
+
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    background:var(--btn-color);
+    color:white;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:var(--btn-hover);
+}
+
+.error{
+    color:var(--error-color);
+    text-align:center;
+    margin-top:15px;
+}
+
+.success{
+    color:green;
+    text-align:center;
+    margin-top:15px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="login-box">
+
+<h1>Your Results Checkers</h1>
+
+<p>Admin Login</p>
+
+<input
+type="email"
+id="email"
+placeholder="Admin Email">
+
+<input
+type="password"
+id="password"
+placeholder="Password">
+
+<button onclick="login()">
+Login
+</button>
+
+<p class="error" id="error"></p>
+
+</div>
+
+<script src="../js/darkmode.js"></script>
+
+<script type="module">
+
+import { adminLogin } from "../js/admin-auth.js";
+
+async function login(){
+
+    const email =
+    document.getElementById("email").value.trim();
+
+    const password =
+    document.getElementById("password").value;
+
+    const error =
+    document.getElementById("error");
+
+    error.innerHTML = "";
+
+    if(email === "" || password === ""){
+        error.innerHTML =
+        "Please enter your email and password.";
+        return;
+    }
+
+    try{
+
+        const result =
+        await adminLogin(email,password);
+
+        if(result.success){
+
+            window.location.href =
+            "dashboard.html";
+
+        }else{
+
+            error.innerHTML =
+            result.error ||
+            "Invalid email or password.";
+
+        }
+
+    }catch(err){
+
+        console.error(err);
+
+        error.innerHTML =
+        "Login failed. Please try again.";
+
+    }
+
+}
+
+window.login = login;
+
+document.addEventListener("keypress",function(e){
+
+    if(e.key==="Enter"){
+        login();
+    }
+
+});
+
+</script>
+
+</body>
+</html>

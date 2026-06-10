@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>
+
+Track My Order
+
+</title>
+
+<link
+rel="stylesheet"
+href="css/style.css">
+
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav>
+
+<div class="logo">
+
+🎓 YOUR <span>RESULTS CHECKERS</span>
+
+</div>
+
+<ul>
+
+<li><a href="index.html">Home</a></li>
+
+<li><a href="order.html">Buy Voucher</a></li>
+
+<li>
+
+<a href="#"
+onclick="contactUs()">
+
+WhatsApp
+
+</a>
+
+</li>
+
+<li>
+
+<a href="feedback.html">
+
+Feedback
+
+</a>
+
+</li>
+
+<li>
+
+<a href="admin/login.html">
+
+Admin
+
+</a>
+
+</li>
+
+</nav>
+
+<!-- HEADER -->
+
+<section class="hero">
+
+<div class="hero-text">
+
+<div class="badge">
+
+TRACK YOUR ORDER
+
+</div>
+
+<h1>
+
+Order Status
+
+</h1>
+
+<p>
+
+Enter your phone number and Mobile Money reference to check your voucher status.
+
+</p>
+
+</div>
+
+</section>
+
+<!-- TRACK FORM -->
+
+<div class="form-card">
+
+<h2
+style="text-align:center;color:#1565c0;">
+
+Track My Voucher
+
+</h2>
+
+<br>
+
+<input
+
+id="phone"
+
+type="text"
+
+placeholder="Phone Number">
+
+<input
+
+id="reference"
+
+type="text"
+
+placeholder="Mobile Money Reference">
+
+<button
+onclick="trackOrder()">
+
+Track Order
+
+</button>
+
+</div>
+
+<!-- RESULT -->
+
+<div
+
+class="form-card"
+
+id="result"
+
+style="display:none;">
+
+<h2
+style="text-align:center;color:#1565c0;">
+
+Voucher Details
+
+</h2>
+
+<br>
+
+<p>
+
+<b>Status:</b>
+
+<span id="status">
+
+</span>
+
+</p>
+
+<br>
+
+<p>
+
+<b>PIN:</b>
+
+<span id="pin">
+
+Waiting for approval
+
+</span>
+
+</p>
+
+<br>
+
+<p>
+
+<b>Serial Number:</b>
+
+<span id="serial">
+
+Waiting for approval
+
+</span>
+
+</p>
+
+<br>
+
+<button
+onclick="checkResult()">
+
+Check WAEC Result
+
+</button>
+
+</div>
+
+<!-- PROCESS -->
+
+<section class="section">
+
+<div class="section-title">
+
+<h2>
+
+Order Process
+
+</h2>
+
+</div>
+
+<div class="grid">
+
+<div class="card">
+
+<h3>
+
+1️⃣ Submit Order
+
+</h3>
+
+<p>
+
+Complete payment and submit your details.
+
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>
+
+2️⃣ Verification
+
+</h3>
+
+<p>
+
+We verify your Mobile Money payment.
+
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>
+
+3️⃣ Delivery
+
+</h3>
+
+<p>
+
+Your voucher is assigned automatically.
+
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>
+
+4️⃣ Check Result
+
+</h3>
+
+<p>
+
+Use your voucher on the WAEC portal.
+
+</p>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- HELP -->
+
+<div class="form-card">
+
+<h2
+style="text-align:center;">
+
+Need Help?
+
+</h2>
+
+<br>
+
+<button
+onclick="contactUs()">
+
+WhatsApp Support
+
+</button>
+
+</div>
+
+<!-- FOOTER -->
+
+<footer>
+
+<h2>
+
+Your Results Checkers
+
+</h2>
+
+<br>
+
+<p>
+
+📞 0533548421
+
+</p>
+
+<br>
+
+<p>
+
+📍 Accra, Ghana
+
+</p>
+
+<br>
+
+<p>
+
+© 2026 All Rights Reserved
+
+</p>
+
+</footer>
+
+<!-- FLOATING WHATSAPP -->
+
+<a
+
+href="#"
+
+onclick="contactUs()"
+
+class="whatsapp">
+
+💬
+
+</a>
+
+<script src="js/darkmode.js"></script>
+<script type="module" src="js/app.js">
+
+</script>
+
+</body>
+
+</html>

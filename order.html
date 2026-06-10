@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>
+
+Order Voucher
+
+</title>
+
+<link
+rel="stylesheet"
+href="css/style.css">
+
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav>
+
+<div class="logo">
+
+🎓 YRC
+
+<span>
+
+Your Results Checkers
+
+</span>
+
+</div>
+
+<ul>
+
+<li><a href="index.html">Home</a></li>
+
+<li><a href="track.html">Track Order</a></li>
+
+<li>
+
+<a href="#"
+onclick="contactUs()">
+
+WhatsApp
+
+</a>
+
+</li>
+
+<li>
+
+<a href="feedback.html">
+
+Feedback
+
+</a>
+
+</li>
+
+<li>
+
+<a href="admin/login.html">
+
+Admin
+
+</a>
+
+</li>
+
+<li>
+
+<a href="#" onclick="toggleDarkMode(); return false;" id="darkModeToggle" style="cursor: pointer;">
+
+🌙 Dark
+
+</a>
+
+</li>
+
+</ul>
+
+</nav>
+
+<!-- HERO -->
+
+<section class="hero">
+
+<div class="hero-text">
+
+<div class="badge">
+
+PLACE YOUR ORDER
+
+</div>
+
+<h1>
+
+Buy Your
+
+<br>
+
+Result Checker
+
+</h1>
+
+<p>
+
+Complete your payment and fill the form below.
+
+Your voucher will be processed after payment verification.
+
+</p>
+
+</div>
+
+</section>
+
+<!-- PAYMENT CARD -->
+
+<section class="section">
+
+<div class="form-card">
+
+<h2
+style="text-align:center;
+color:#003399;">
+
+Mobile Money Payment
+
+</h2>
+
+<br>
+
+<p>
+
+<b>Receiver Name</b>
+
+</p>
+
+<h3>
+
+Adjah Shadrack
+
+</h3>
+
+<br>
+
+<p>
+
+<b>MoMo Number</b>
+
+</p>
+
+<h3>
+
+0533548421
+
+</h3>
+
+<br>
+
+<hr>
+
+<br>
+
+<p>
+
+🎓 WASSCE Voucher
+
+<b>
+
+GH¢21
+
+</b>
+
+</p>
+
+<br>
+
+<p>
+
+📚 BECE Voucher
+
+<b>
+
+GH¢19
+
+</b>
+
+</p>
+
+</div>
+
+</section>
+
+<!-- ORDER FORM -->
+
+<section class="section">
+
+<div class="form-card">
+
+<h2
+style="text-align:center;
+color:#003399;">
+
+Complete Your Order
+
+</h2>
+
+<br>
+
+<form
+onsubmit="saveOrder(event)">
+
+<input
+
+id="name"
+
+type="text"
+
+placeholder="Full Name"
+
+required>
+
+<input
+
+id="phone"
+
+type="text"
+
+placeholder="Phone Number"
+
+required>
+
+<input
+
+id="reference"
+
+type="text"
+
+placeholder="Mobile Money Reference"
+
+required>
+
+<select
+
+id="voucher"
+
+required>
+
+<option value="">
+
+Select Voucher Type
+
+</option>
+
+<option>
+
+WASSCE
+
+</option>
+
+<option>
+
+BECE
+
+</option>
+
+</select>
+
+<br><br>
+
+<button
+type="submit">
+
+SUBMIT ORDER
+
+</button>
+
+</form>
+
+</div>
+
+</section>
+
+<!-- WHY US -->
+
+<section class="section">
+
+<div class="section-title">
+
+<h2>
+
+Why Buy From Us?
+
+</h2>
+
+<p>
+
+Trusted Across Ghana
+
+</p>
+
+</div>
+
+<div class="grid">
+
+<div class="card">
+
+<h3>
+
+✅ Genuine
+
+</h3>
+
+<p>
+
+100% authentic WAEC vouchers.
+
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>
+
+⚡ Fast
+
+</h3>
+
+<p>
+
+Quick payment verification.
+
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>
+
+🔒 Secure
+
+</h3>
+
+<p>
+
+Safe Mobile Money transactions.
+
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>
+
+💬 Support
+
+</h3>
+
+<p>
+
+WhatsApp support available.
+
+</p>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- HELP -->
+
+<section class="section">
+
+<div class="form-card">
+
+<h2
+style="text-align:center;
+color:#003399;">
+
+Need Help?
+
+</h2>
+
+<br>
+
+<p
+style="text-align:center;">
+
+Contact our support team for assistance.
+
+</p>
+
+<br>
+
+<button
+onclick="contactUs()">
+
+CHAT ON WHATSAPP
+
+</button>
+
+</div>
+
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+
+<h2>
+
+Your Results Checkers
+
+</h2>
+
+<br>
+
+<p>
+
+📞 0533548421
+
+</p>
+
+<br>
+
+<p>
+
+📍 Accra, Ghana
+
+</p>
+
+<br>
+
+<p>
+
+© 2026 All Rights Reserved
+
+</p>
+
+</footer>
+
+<!-- FLOATING WHATSAPP -->
+
+<a
+
+href="#"
+
+onclick="contactUs()"
+
+class="whatsapp">
+
+💬
+
+</a>
+
+<script src="js/darkmode.js"></script>
+<script type="module" src="js/app.js">
+
+</script>
+
+<script>
+
+const params =
+new URLSearchParams(
+window.location.search
+);
+
+const voucher =
+params.get(
+"voucher"
+);
+
+if(
+voucher
+){
+
+document.getElementById(
+"voucher"
+).value =
+voucher;
+
+}
+
+</script>
+
+</body>
+
+</html>
