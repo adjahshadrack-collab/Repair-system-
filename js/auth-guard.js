@@ -5,7 +5,7 @@
  */
 
 import { verifyAdminSession } from "./admin-auth.js";
-import { onAuthStateChanged } from "./firebase.js";
+import { auth, onAuthStateChanged } from "./firebase.js";
 
 /**
  * Initialize auth guard - checks authentication on page load
